@@ -1,0 +1,6 @@
+# Copy to my_migration.cnf (same folder) and fill in. NEVER commit my_migration.cnf.
+[client]
+user=root
+password=PUT_YOUR_PASSWORD_HERE
+host=127.0.0.1
+default-character-set=utf8mb4

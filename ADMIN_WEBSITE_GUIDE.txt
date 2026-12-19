@@ -1,0 +1,51 @@
+SMART CAREER SYSTEM — ADMIN WEBSITE
+====================================
+
+ADMIN URL
+---------
+http://localhost/smart_career_system/admin/
+
+Existing admin dashboard modules are preserved:
+- Overview dashboard and reports
+- Career roles and skills
+- Assessments and legacy questions
+- Student management
+- Learning resources
+
+The new Learning & Question Studio is available at:
+http://localhost/smart_career_system/admin/content_manager.php
+
+The Content Studio uses API v2 and requires Phase 1 migrations 000–007 to be
+successfully applied to a test/scratch database first.
+
+INSTALLATION
+------------
+1. Back up the existing project folder:
+   E:\xampp\htdocs\smart_career_system\
+2. Copy this project's files into that folder.
+3. Keep your private config\database.local.php. If absent, copy
+   config\database.local.php.example to config\database.local.php.
+4. For testing, set the database to smart_career_db_test or a restored scratch DB.
+   Do not point the app at the original smart_career_db during rehearsal.
+5. Start Apache and MariaDB from XAMPP.
+6. Open the admin URL above.
+
+SIGN IN
+-------
+Use the existing administrator username/password already stored in the admins table.
+This package does not create a new administrator account.
+
+SECURITY
+--------
+- The raw admin bearer token is stored in a PHP server-side session.
+- Admin v2 browser calls use the allowlisted same-origin PHP proxy.
+- Mutating proxy requests require a CSRF token.
+- Keep database.local.php and admin tokens private.
+- The config, database, docs and tools folders deny direct web access via .htaccess.
+
+DATABASE SAFETY
+---------------
+- The package does not reset or recreate any database.
+- smart_career_db is the original database; leave it unchanged during testing.
+- The sample connection defaults to smart_career_db_test.
+- Read docs\MIGRATION_GUIDE.md before applying Phase 1 migrations.
