@@ -1,40 +1,36 @@
 <?php
-require __DIR__ . '/config/dbconnect.php';
-header('Content-Type: text/plain');
+header('Content-Type: text/plain; charset=utf-8');
+set_time_limit(300);
 
-if (!isset($_GET['key']) || $_GET['key'] !== 'smart2026') {
-    http_response_code(403);
-    die('Forbidden');
-}
+$url = getenv('DATABASE_URL');
+if (!$url) { die("ERROR: DATABASE_URL env var not found.\n"); }
+$p = parse_url($url);
 
-$sqlFile = __DIR__ . '/migrations/001_init.sql';
-if (!file_exists($sqlFile)) die('SQL file not found');
+$conn = new mysqli($p['host'], $p['user'], $p['pass'], ltrim($p['path'], '/'), $p['port'] ?? 3306);
+if ($conn->connect_error) { die("DB Connect Error: " . $conn->connect_error . "\n"); }
+$conn->set_charset('utf8mb4');
 
-$lines = file($sqlFile);
-$query = '';
-$inTrigger = false;
-$count = 0;
+$sqlFile = __DIR__ . '/migrations/003_rehearsal_nobom.sql';
+if (!file_exists($sqlFile)) { die("ERROR: SQL file not found at $sqlFile\n"); }
 
-$conn->query("SET FOREIGN_KEY_CHECKS=0");
+$sql = file_get_contents($sqlFile);
+echo "Connected! Running SQL file (" . strlen($sql) . " bytes)...\n";
 
-foreach ($lines as $line) {
-    $trim = trim($line);
-    if ($trim === '' || strpos($trim, '--') === 0 || strpos($trim, '/*!') === 0 || strpos($trim, 'LOCK TABLES') === 0 || strpos($trim, 'UNLOCK TABLES') === 0 || strpos($trim, 'DELIMITER') === 0) {
-        continue;
-    }
-    if (stripos($trim, 'FOR EACH ROW') !== false) { $inTrigger = true; continue; }
-    if ($inTrigger) { if (strpos($trim, 'END */') !== false) $inTrigger = false; continue; }
-
-    $query .= $line;
-    if (substr(rtrim($trim), -1) === ';') {
-        if (!$conn->query($query)) {
-            echo "ERR: " . $conn->error . "\n";
-        } else {
-            $count++;
+if ($conn->multi_query($sql)) {
+    $count = 0;
+    do {
+        $count++;
+        if ($res = $conn->store_result()) { $res->free(); }
+        if ($conn->errno) {
+            echo "ERROR on statement #$count: [{$conn->errno}] {$conn->error}\n";
+            break;
         }
-        $query = '';
-    }
+    } while ($conn->more_results() && $conn->next_result());
+    echo "Finished! Executed $count statements.\n";
+} else {
+    echo "INITIAL ERROR: [{$conn->errno}] {$conn->error}\n";
 }
 
-$conn->query("SET FOREIGN_KEY_CHECKS=1");
-echo "DONE! Executed $count queries.\n";
+$r = $conn->query("SHOW TABLES");
+echo "Tables now in DB: " . $r->num_rows . "\n";
+$conn->close();
