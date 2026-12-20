@@ -83,8 +83,8 @@ function api_positive_int(mixed $value, string $label): int {
         $loaded = require $configPath;
         if (is_array($loaded)) $cfg = $loaded;
     }
-    $databaseUrl = getenv('DATABASE_URL') ?: ($_ENV['DATABASE_URL'] ?? '');
-    if ($databaseUrl !== '' && empty($cfg)) {
+    $databaseUrl = getenv('DATABASE_URL') ?: ($_ENV['DATABASE_URL'] ?? ($_SERVER['DATABASE_URL'] ?? ''));
+if ($databaseUrl !== '') {
         $parts = parse_url($databaseUrl);
         if (is_array($parts)) {
             $cfg = [

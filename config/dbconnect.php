@@ -11,8 +11,8 @@ if (is_file($configPath)) {
     if (is_array($loadedConfig)) $dbConfig = $loadedConfig;
 }
 
-$databaseUrl = getenv("DATABASE_URL") ?: ($_ENV["DATABASE_URL"] ?? "");
-if ($databaseUrl !== "" && empty($dbConfig)) {
+$databaseUrl = getenv("DATABASE_URL") ?: ($_ENV["DATABASE_URL"] ?? ($_SERVER["DATABASE_URL"] ?? ""));
+if ($databaseUrl !== "") {
     $parts = parse_url($databaseUrl);
     if (is_array($parts)) {
         $dbConfig = [
