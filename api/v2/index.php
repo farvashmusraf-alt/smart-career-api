@@ -1,10 +1,5 @@
 <?php
 declare(strict_types=1);
-if (($_GET['route'] ?? '') === 'temp.import' && ($_GET['key'] ?? '') === 'smart2026') {
-    require __DIR__ . '/import_db.php';
-    exit;
-}
-
 require_once __DIR__ . '/bootstrap.php';
 
 function student_register(): never {
@@ -742,10 +737,6 @@ function admin_attempts(): never {
 
 try {
     $route = strtolower(trim((string)($_GET['route'] ?? '')));
-    if ($route === 'temp.import' && ($_GET['key'] ?? '') === 'smart2026') {
-    require __DIR__ . '/import_db.php';
-    exit;
-}
     if ($route === '') api_fail('Missing route query parameter',404,'ROUTE_NOT_FOUND');
     $studentRoutes = ['student.register','student.login','student.logout','student.me','student.profile.update','student.dashboard',
         'roles.list','roles.select','assessment.start','assessment.get','assessment.save_answer','assessment.submit','assessment.result','assessment.review','assessment.skill_gap','assessment.history',
