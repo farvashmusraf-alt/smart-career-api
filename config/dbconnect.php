@@ -1,7 +1,7 @@
 <?php
 /**
  * Shared database connection for legacy endpoints.
- * Configure with config/database.local.php (copy from the example) or SC_DB_* environment variables.
+ * Supports DATABASE_URL (EthioDeploy/cloud), config/database.local.php, or SC_DB_* env vars.
  * Local XAMPP defaults are retained for backward compatibility only.
  */
 $configPath = __DIR__ . "/database.local.php";
@@ -10,6 +10,21 @@ if (is_file($configPath)) {
     $loadedConfig = require $configPath;
     if (is_array($loadedConfig)) $dbConfig = $loadedConfig;
 }
+
+$databaseUrl = getenv("DATABASE_URL") ?: ($_ENV["DATABASE_URL"] ?? "");
+if ($databaseUrl !== "" && empty($dbConfig)) {
+    $parts = parse_url($databaseUrl);
+    if (is_array($parts)) {
+        $dbConfig = [
+            "host" => $parts["host"] ?? "127.0.0.1",
+            "username" => isset($parts["user"]) ? urldecode($parts["user"]) : "root",
+            "password" => isset($parts["pass"]) ? urldecode($parts["pass"]) : "",
+            "database" => isset($parts["path"]) ? ltrim($parts["path"], "/") : "",
+            "port" => (int)($parts["port"] ?? 3306),
+        ];
+    }
+}
+
 $dbHost = $dbConfig["host"] ?? (getenv("SC_DB_HOST") ?: "localhost");
 $dbUser = $dbConfig["username"] ?? (getenv("SC_DB_USER") ?: "root");
 $dbPassword = $dbConfig["password"] ?? ((getenv("SC_DB_PASSWORD") !== false) ? getenv("SC_DB_PASSWORD") : "");

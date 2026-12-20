@@ -70,8 +70,7 @@ function api_positive_int(mixed $value, string $label): int {
     $n = filter_var($value, FILTER_VALIDATE_INT);
     if ($n === false || $n < 1) api_fail("$label must be a positive integer");
     return (int)$n;
-}
-function api_db(): mysqli {
+}function api_db(): mysqli {
     static $conn = null;
     if ($conn instanceof mysqli) return $conn;
     if (!extension_loaded('mysqli')) {
@@ -83,6 +82,19 @@ function api_db(): mysqli {
     if (is_file($configPath)) {
         $loaded = require $configPath;
         if (is_array($loaded)) $cfg = $loaded;
+    }
+    $databaseUrl = getenv('DATABASE_URL') ?: ($_ENV['DATABASE_URL'] ?? '');
+    if ($databaseUrl !== '' && empty($cfg)) {
+        $parts = parse_url($databaseUrl);
+        if (is_array($parts)) {
+            $cfg = [
+                'host' => $parts['host'] ?? '127.0.0.1',
+                'username' => isset($parts['user']) ? urldecode($parts['user']) : 'root',
+                'password' => isset($parts['pass']) ? urldecode($parts['pass']) : '',
+                'database' => isset($parts['path']) ? ltrim($parts['path'], '/') : '',
+                'port' => (int)($parts['port'] ?? 3306),
+            ];
+        }
     }
     $cfg = array_merge([
         'host' => getenv('SC_DB_HOST') ?: 'localhost',
